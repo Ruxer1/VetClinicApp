@@ -1,0 +1,15 @@
+@model VetClinicApp.Web.Models.Entities.Vaccination
+@{
+    ViewData["Title"] = "Aşı Kaydı Sil";
+}
+
+<h2>Aşı Kaydını Sil</h2>
+<div class="alert alert-danger mt-3">
+    <strong>@Model.Pet?.Name</strong> için kayıtlı <strong>@Model.VaccineName</strong> (@Model.DateAdministered.ToString("dd.MM.yyyy")) aşısını silmek istediğinize emin misiniz?
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="btn btn-secondary">İptal</a>
+</form>

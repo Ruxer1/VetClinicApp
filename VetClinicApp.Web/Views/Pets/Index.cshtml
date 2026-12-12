@@ -1,0 +1,51 @@
+@model IEnumerable<VetClinicApp.Web.Models.Entities.Pet>
+@{
+    ViewData["Title"] = "Evcil Hayvanlar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Evcil Hayvanlar</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Evcil Hayvan Ekle</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz kayıtlı bir evcil hayvan bulunmuyor.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var pet in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrEmpty(pet.PhotoUrl))
+                    {
+                        <img src="@pet.PhotoUrl" class="card-img-top" alt="@pet.Name" style="height: 200px; object-fit: cover;" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@pet.Name</h5>
+                        <p class="card-text mb-1"><strong>Tür / Irk:</strong> @pet.Species - @pet.Breed</p>
+                        <p class="card-text mb-1"><strong>Doğum Tarihi:</strong> @pet.BirthDate.ToString("dd.MM.yyyy")</p>
+                        <p class="card-text mb-1"><strong>Kilo:</strong> @pet.WeightKg kg</p>
+                        <p class="card-text text-muted small">Aşı Kaydı: @pet.Vaccinations.Count</p>
+                    </div>
+                    <div class="card-footer d-flex gap-2">
+                        <a asp-action="Details" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-primary">Detay & Aşılar</a>
+                        <a asp-action="Edit" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-danger ms-auto">Sil</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
