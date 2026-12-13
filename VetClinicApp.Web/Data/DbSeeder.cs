@@ -61,5 +61,54 @@ public static class DbSeeder
             });
             await context.SaveChangesAsync();
         }
+
+        var defaultClinic = context.Clinics.First();
+
+        // 4. Başlangıç hizmetleri
+        if (!context.Services.Any())
+        {
+            context.Services.AddRange(
+                new Service { Name = "Genel Muayene", Description = "Detaylı fiziksel muayene", DurationMinutes = 30, Price = 600, ClinicId = defaultClinic.Id },
+                new Service { Name = "Karma Aşı", Description = "Yıllık koruyucu aşı uygulaması", DurationMinutes = 20, Price = 450, ClinicId = defaultClinic.Id },
+                new Service { Name = "Diş Temizliği", Description = "Ultrasonik diş taşı temizliği", DurationMinutes = 45, Price = 1200, ClinicId = defaultClinic.Id }
+            );
+            await context.SaveChangesAsync();
+        }
+
+        // 5. Başlangıç veteriner hekimi ve müsaitlik saatleri
+        if (!context.Doctors.Any())
+        {
+            var allServices = context.Services.ToList();
+            var sampleDoctor = new Doctor
+            {
+                FullName = "Vet. Hek. Ahmet Yılmaz",
+                Specialty = "Küçük Hayvan & İç Hastalıkları",
+                Bio = "10 yıllık klinik deneyimi.",
+                ClinicId = defaultClinic.Id,
+                Services = allServices
+            };
+
+            context.Doctors.Add(sampleDoctor);
+            await context.SaveChangesAsync();
+
+            var workDays = new[]
+            {
+                DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday,
+                DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday
+            };
+
+            foreach (var day in workDays)
+            {
+                context.DoctorAvailabilities.Add(new DoctorAvailability
+                {
+                    DoctorId = sampleDoctor.Id,
+                    DayOfWeek = day,
+                    StartTime = new TimeSpan(9, 0, 0),
+                    EndTime = new TimeSpan(17, 0, 0)
+                });
+            }
+
+            await context.SaveChangesAsync();
+        }
     }
 }

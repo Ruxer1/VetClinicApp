@@ -1,0 +1,147 @@
+@model VetClinicApp.Web.Models.ViewModels.AppointmentCreateViewModel
+@{
+    ViewData["Title"] = "Yeni Randevu Al";
+}
+
+<h2>Yeni Randevu Al</h2>
+<hr />
+
+@if (!Model.Pets.Any())
+{
+    <div class="alert alert-warning">
+        Randevu alabilmek için önce en az bir evcil hayvan kaydetmelisiniz.
+        <a asp-controller="Pets" asp-action="Create" class="alert-link">Evcil Hayvan Ekle</a>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="PetId" class="form-label"></label>
+                    <select asp-for="PetId" asp-items="Model.Pets" class="form-select">
+                        <option value="">-- Evcil Hayvan Seçiniz --</option>
+                    </select>
+                    <span asp-validation-for="PetId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ServiceId" class="form-label"></label>
+                    <select asp-for="ServiceId" asp-items="Model.Services" class="form-select" id="serviceSelect">
+                        <option value="">-- Hizmet Seçiniz --</option>
+                    </select>
+                    <span asp-validation-for="ServiceId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="AppointmentDate" class="form-label"></label>
+                    <input asp-for="AppointmentDate" type="date" class="form-control" id="dateInput"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DoctorId" class="form-label"></label>
+                    <select asp-for="DoctorId" asp-items="Model.Doctors" class="form-select" id="doctorSelect">
+                        <option value="">-- Veteriner Hekim Seçiniz --</option>
+                    </select>
+                    <span asp-validation-for="DoctorId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="AppointmentTime" class="form-label"></label>
+                    <input asp-for="AppointmentTime" type="time" class="form-control" id="timeInput" />
+                    <span asp-validation-for="AppointmentTime" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Randevu Oluştur</button>
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </form>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <strong>Müsait Hekim ve Saatler</strong>
+                </div>
+                <div class="card-body" id="slotsContainer">
+                    <p class="text-muted mb-0">Müsait saatleri görmek için hizmet ve tarih seçiniz.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const serviceSelect = document.getElementById('serviceSelect');
+        const dateInput = document.getElementById('dateInput');
+        const doctorSelect = document.getElementById('doctorSelect');
+        const timeInput = document.getElementById('timeInput');
+        const slotsContainer = document.getElementById('slotsContainer');
+
+        async function loadAvailableSlots() {
+            const serviceId = serviceSelect?.value;
+            const date = dateInput?.value;
+
+            if (!serviceId || !date) {
+                slotsContainer.innerHTML = '<p class="text-muted mb-0">Müsait saatleri görmek için hizmet ve tarih seçiniz.</p>';
+                return;
+            }
+
+            slotsContainer.innerHTML = '<p class="text-muted mb-0">Müsait saatler yükleniyor...</p>';
+
+            try {
+                const res = await fetch(`/Appointments/GetAvailableSlots?serviceId=${serviceId}&date=${date}`);
+                if (!res.ok) {
+                    slotsContainer.innerHTML = '<div class="alert alert-warning mb-0">Müsait saatler alınamadı.</div>';
+                    return;
+                }
+
+                const slots = await res.json();
+                if (slots.length === 0) {
+                    slotsContainer.innerHTML = '<div class="alert alert-warning mb-0">Seçilen gün için uygun saat bulunamadı.</div>';
+                    return;
+                }
+
+                const grouped = {};
+                slots.forEach(s => {
+                    const key = `${s.doctorId}|${s.doctorName} (${s.specialty})`;
+                    if (!grouped[key]) grouped[key] = [];
+                    grouped[key].push(s);
+                });
+
+                let html = '';
+                for (const [key, list] of Object.entries(grouped)) {
+                    const [docId, docLabel] = key.split('|');
+                    html += `<div class="mb-3"><h6 class="mb-2">${docLabel}</h6><div class="d-flex flex-wrap gap-2">`;
+                    list.forEach(slot => {
+                        html += `<button type="button" class="btn btn-sm btn-outline-success slot-btn"
+                                    data-doctor="${docId}" data-time="${slot.startTime}">
+                                    ${slot.startTime} - ${slot.endTime}
+                                 </button>`;
+                    });
+                    html += '</div></div>';
+                }
+
+                slotsContainer.innerHTML = html;
+
+                document.querySelectorAll('.slot-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        doctorSelect.value = btn.dataset.doctor;
+                        timeInput.value = btn.dataset.time;
+                    });
+                });
+            } catch {
+                slotsContainer.innerHTML = '<div class="alert alert-danger mb-0">Bağlantı hatası oluştu.</div>';
+            }
+        }
+
+        serviceSelect?.addEventListener('change', loadAvailableSlots);
+        dateInput?.addEventListener('change', loadAvailableSlots);
+    </script>
+}

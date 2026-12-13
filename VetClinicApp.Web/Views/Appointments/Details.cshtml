@@ -1,0 +1,41 @@
+@model VetClinicApp.Web.Models.Entities.Appointment
+@using VetClinicApp.Web.Models.Entities
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<h2>Randevu Detayı #@Model.Id</h2>
+<hr />
+
+<div class="card shadow-sm col-md-7">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Evcil Hayvan</dt>
+            <dd class="col-sm-8">@Model.Pet?.Name (@Model.Pet?.Species)</dd>
+
+            <dt class="col-sm-4">Hizmet</dt>
+            <dd class="col-sm-8">@Model.Service?.Name</dd>
+
+            <dt class="col-sm-4">Veteriner Hekim</dt>
+            <dd class="col-sm-8">@Model.Doctor?.FullName (@Model.Doctor?.Specialty)</dd>
+
+            <dt class="col-sm-4">Tarih & Saat</dt>
+            <dd class="col-sm-8">@Model.StartDateTime.ToString("dd.MM.yyyy HH:mm") - @Model.EndDateTime.ToString("HH:mm")</dd>
+
+            <dt class="col-sm-4">Süre</dt>
+            <dd class="col-sm-8">@Model.DurationMinutes dakika</dd>
+
+            <dt class="col-sm-4">Ücret</dt>
+            <dd class="col-sm-8">@Model.Fee.ToString("N2") ₺</dd>
+
+            <dt class="col-sm-4">Durum</dt>
+            <dd class="col-sm-8">@Model.Status</dd>
+
+            <dt class="col-sm-4">Muayene Notu</dt>
+            <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.ExaminationNotes) ? "Henüz girilmedi." : Model.ExaminationNotes)</dd>
+        </dl>
+    </div>
+    <div class="card-footer">
+        <a asp-action="Index" class="btn btn-secondary btn-sm">Randevulara Dön</a>
+    </div>
+</div>
