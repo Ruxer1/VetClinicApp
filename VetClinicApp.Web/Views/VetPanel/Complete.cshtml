@@ -1,0 +1,27 @@
+@model VetClinicApp.Web.Models.Entities.Appointment
+@{
+    ViewData["Title"] = "Muayene Notu Gir";
+}
+
+<h2>Randevuyu Tamamla & Muayene Notu Gir</h2>
+<hr />
+
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+
+<div class="card mb-3 col-md-7">
+    <div class="card-body">
+        <p class="mb-1"><strong>Evcil Hayvan:</strong> @Model.Pet?.Name (@Model.Pet?.Species)</p>
+        <p class="mb-1"><strong>Hizmet:</strong> @Model.Service?.Name</p>
+        <p class="mb-0"><strong>Tarih:</strong> @Model.StartDateTime.ToString("dd.MM.yyyy HH:mm")</p>
+    </div>
+</div>
+
+<form asp-action="Complete" asp-route-id="@Model.Id" method="post" class="col-md-7">
+    <div class="mb-3">
+        <label class="form-label">Muayene Notu</label>
+        <textarea name="examinationNotes" class="form-control" rows="5" required
+                  placeholder="Bulgular, uygulanan tedavi, reçete veya takip önerilerini yazınız...">@Model.ExaminationNotes</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet ve Tamamla</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

@@ -1,0 +1,75 @@
+@model VetClinicApp.Web.Models.Entities.Doctor
+@{
+    ViewData["Title"] = $"{Model.FullName} - Müsaitlik Saatleri";
+    string DayTr(DayOfWeek d) => d switch
+    {
+        DayOfWeek.Monday => "Pazartesi",
+        DayOfWeek.Tuesday => "Salı",
+        DayOfWeek.Wednesday => "Çarşamba",
+        DayOfWeek.Thursday => "Perşembe",
+        DayOfWeek.Friday => "Cuma",
+        DayOfWeek.Saturday => "Cumartesi",
+        DayOfWeek.Sunday => "Pazar",
+        _ => d.ToString()
+    };
+}
+
+<h2>@Model.FullName - Müsaitlik Saatleri</h2>
+<hr />
+
+@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+
+<form asp-action="AddAvailability" method="post" class="row g-2 align-items-end mb-4">
+    <input type="hidden" name="doctorId" value="@Model.Id" />
+    <div class="col-md-3">
+        <label class="form-label">Gün</label>
+        <select name="dayOfWeek" class="form-select">
+            @foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
+            {
+                <option value="@day">@DayTr(day)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Başlangıç</label>
+        <input type="time" name="startTime" value="09:00" class="form-control" required />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Bitiş</label>
+        <input type="time" name="endTime" value="17:00" class="form-control" required />
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-success w-100">+ Aralık Ekle</button>
+    </div>
+</form>
+
+<table class="table table-bordered align-middle col-md-8">
+    <thead class="table-light">
+        <tr>
+            <th>Gün</th>
+            <th>Başlangıç</th>
+            <th>Bitiş</th>
+            <th style="width: 100px;">İşlem</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var av in Model.Availabilities.OrderBy(a => a.DayOfWeek).ThenBy(a => a.StartTime))
+        {
+            <tr>
+                <td>@DayTr(av.DayOfWeek)</td>
+                <td>@av.StartTime.ToString(@"hh\:mm")</td>
+                <td>@av.EndTime.ToString(@"hh\:mm")</td>
+                <td>
+                    <form asp-action="DeleteAvailability" method="post">
+                        <input type="hidden" name="availabilityId" value="@av.Id" />
+                        <input type="hidden" name="doctorId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">Hekim Listesine Dön</a>

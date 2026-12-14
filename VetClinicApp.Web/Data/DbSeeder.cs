@@ -110,5 +110,32 @@ public static class DbSeeder
 
             await context.SaveChangesAsync();
         }
+        
+        // 6. Test için Veteriner rolünde kullanıcı oluştur ve ilk hekime bağla
+        const string vetEmail = "vet@sakarya.edu.tr";
+        var vetUser = await userManager.FindByEmailAsync(vetEmail);
+        if (vetUser == null)
+        {
+            vetUser = new ApplicationUser
+            {
+                UserName = vetEmail,
+                Email = vetEmail,
+                FullName = "Vet. Hek. Ahmet Yılmaz",
+                EmailConfirmed = true
+            };
+
+            var vetResult = await userManager.CreateAsync(vetUser, "sau");
+            if (vetResult.Succeeded)
+            {
+                await userManager.AddToRoleAsync(vetUser, AppRoles.Veteriner);
+            }
+        }
+
+        var firstDoctor = context.Doctors.FirstOrDefault();
+        if (firstDoctor != null && string.IsNullOrEmpty(firstDoctor.UserId) && vetUser != null)
+        {
+            firstDoctor.UserId = vetUser.Id;
+            await context.SaveChangesAsync();
+        }
     }
 }

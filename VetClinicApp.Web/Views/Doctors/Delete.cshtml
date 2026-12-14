@@ -1,0 +1,15 @@
+@model VetClinicApp.Web.Models.Entities.Doctor
+@{
+    ViewData["Title"] = "Hekim Sil";
+}
+
+<h2>Veteriner Hekimi Sil</h2>
+<div class="alert alert-danger mt-3">
+    <strong>@Model.FullName</strong> (@Model.Specialty) kaydını silmek istediğinize emin misiniz?
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
