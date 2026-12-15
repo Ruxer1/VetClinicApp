@@ -46,3 +46,70 @@
     <a asp-controller="VetPanel" asp-action="Index" class="btn btn-outline-success">Randevu Onay & Muayene Notları</a>
     <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-secondary">Tüm Evcil Hayvanlar</a>
 </div>
+
+<div class="card mt-4 shadow-sm">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <strong>Hizmet Türüne Göre Randevu & Ciro Raporu (REST API)</strong>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="refreshReportBtn">Yenile</button>
+    </div>
+    <div class="card-body" id="revenueReportContainer">
+        <p class="text-muted mb-0">Rapor yükleniyor...</p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function loadRevenueReport() {
+            const container = document.getElementById('revenueReportContainer');
+            container.innerHTML = '<p class="text-muted mb-0">Yükleniyor...</p>';
+
+            try {
+                const res = await fetch('/api/reports/appointments-revenue');
+                if (!res.ok) {
+                    container.innerHTML = '<div class="alert alert-danger mb-0">Rapor alınamadı.</div>';
+                    return;
+                }
+
+                const data = await res.json();
+                if (data.length === 0) {
+                    container.innerHTML = '<div class="alert alert-info mb-0">Onaylanmış veya tamamlanmış randevu bulunmuyor.</div>';
+                    return;
+                }
+
+                let rows = '';
+                let grandTotal = 0;
+                data.forEach(item => {
+                    grandTotal += item.totalRevenue;
+                    rows += `<tr>
+                        <td>${item.serviceName}</td>
+                        <td>${item.appointmentCount}</td>
+                        <td>${item.totalRevenue.toFixed(2)} ₺</td>
+                    </tr>`;
+                });
+
+                container.innerHTML = `
+                    <table class="table table-bordered table-striped mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Hizmet</th>
+                                <th>Randevu Sayısı</th>
+                                <th>Toplam Ciro</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                        <tfoot>
+                            <tr class="table-secondary fw-bold">
+                                <td colspan="2">Genel Toplam</td>
+                                <td>${grandTotal.toFixed(2)} ₺</td>
+                            </tr>
+                        </tfoot>
+                    </table>`;
+            } catch {
+                container.innerHTML = '<div class="alert alert-danger mb-0">Bağlantı hatası oluştu.</div>';
+            }
+        }
+
+        document.getElementById('refreshReportBtn')?.addEventListener('click', loadRevenueReport);
+        loadRevenueReport();
+    </script>
+}
