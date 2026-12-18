@@ -1,11 +1,10 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetClinicApp.Web.Data;
+using VetClinicApp.Web.Mcp;
 using VetClinicApp.Web.Models.Entities;
 using VetClinicApp.Web.Services;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Identity;
-using VetClinicApp.Web.Mcp;
 
 var builder = WebApplication.CreateBuilder(args);
 

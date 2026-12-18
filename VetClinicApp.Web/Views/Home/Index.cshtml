@@ -1,8 +1,119 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using VetClinicApp.Web.Models.Entities
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var clinic = ViewBag.Clinic as Clinic;
+    var services = ViewBag.Services as List<Service> ?? new List<Service>();
+    var doctors = ViewBag.Doctors as List<Doctor> ?? new List<Doctor>();
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="home-header mb-4">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="h2 mb-2">@(clinic?.Name ?? "VetKlinik")</h1>
+            <p class="text-muted mb-3">
+                Evcil hayvanlarınızın aşı takibini yapabilir, muayene geçmişini görüntüleyebilir ve uygun hekimden online randevu alabilirsiniz.
+            </p>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary me-2">Randevu Al</a>
+                <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-primary">Evcil Hayvanlarım</a>
+            }
+            else
+            {
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary me-2">Üye Ol</a>
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary">Giriş Yap</a>
+            }
+        </div>
+        @if (clinic != null)
+        {
+            <div class="col-md-4 mt-3 mt-md-0">
+                <div class="border rounded p-3 bg-light small">
+                    <div class="fw-semibold mb-1">Klinik Bilgileri</div>
+                    <div><strong>Adres:</strong> @clinic.Address</div>
+                    @if (!string.IsNullOrWhiteSpace(clinic.PhoneNumber))
+                    {
+                        <div><strong>Telefon:</strong> @clinic.PhoneNumber</div>
+                    }
+                    <div>
+                        <strong>Çalışma Saatleri:</strong>
+                        @clinic.OpeningTime.ToString(@"hh\:mm") - @clinic.ClosingTime.ToString(@"hh\:mm")
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <h4 class="mb-3">Hizmetlerimiz</h4>
+        @if (!services.Any())
+        {
+            <p class="text-muted">Henüz tanımlı hizmet yok.</p>
+        }
+        else
+        {
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Hizmet</th>
+                        <th style="width: 90px;">Süre</th>
+                        <th style="width: 110px;">Ücret</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in services)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@s.Name</strong>
+                                @if (!string.IsNullOrWhiteSpace(s.Description))
+                                {
+                                    <div class="small text-muted">@s.Description</div>
+                                }
+                            </td>
+                            <td>@s.DurationMinutes dk</td>
+                            <td>@s.Price.ToString("N2") ₺</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="col-md-5">
+        <h4 class="mb-3">Veteriner Hekimlerimiz</h4>
+        @if (!doctors.Any())
+        {
+            <p class="text-muted">Henüz kayıtlı hekim yok.</p>
+        }
+        else
+        {
+            @foreach (var d in doctors)
+            {
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h6 class="card-title mb-1">@d.FullName</h6>
+                        <div class="small text-muted mb-2">@d.Specialty</div>
+                        @if (!string.IsNullOrWhiteSpace(d.Bio))
+                        {
+                            <p class="card-text small mb-2">@d.Bio</p>
+                        }
+                        @if (d.Services.Any())
+                        {
+                            <div class="small">
+                                <strong>Verdiği hizmetler:</strong>
+                                @string.Join(", ", d.Services.Select(s => s.Name))
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
 </div>

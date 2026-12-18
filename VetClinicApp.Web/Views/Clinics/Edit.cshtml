@@ -1,0 +1,16 @@
+@model VetClinicApp.Web.Models.Entities.Clinic
+@{
+    ViewData["Title"] = "Klinik Düzenle";
+}
+
+<h2>@Model.Name - Düzenle</h2>
+<hr />
+
+<form asp-action="Edit" method="post" class="col-md-6">
+    <input type="hidden" asp-for="Id" />
+    <partial name="_ClinicForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Güncelle</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

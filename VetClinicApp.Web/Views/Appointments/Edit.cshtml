@@ -1,0 +1,72 @@
+@model VetClinicApp.Web.Models.ViewModels.AppointmentEditViewModel
+@{
+    ViewData["Title"] = "Randevu Düzenle";
+}
+
+<h2>Randevu Düzenle</h2>
+<p class="text-muted">
+    <strong>@Model.PetName</strong> için <strong>@Model.ServiceName</strong> randevusu.
+    Saat değişikliği yapılınca randevu tekrar onaya düşer.
+</p>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ServiceId" id="serviceId" />
+            <input type="hidden" asp-for="PetName" />
+            <input type="hidden" asp-for="ServiceName" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="AppointmentDate" class="form-label"></label>
+                <input asp-for="AppointmentDate" type="date" class="form-control" id="dateInput"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DoctorId" class="form-label"></label>
+                <select asp-for="DoctorId" asp-items="Model.Doctors" class="form-select" id="doctorSelect"></select>
+                <span asp-validation-for="DoctorId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AppointmentTime" class="form-label"></label>
+                <input asp-for="AppointmentTime" type="time" class="form-control" id="timeInput" />
+                <span asp-validation-for="AppointmentTime" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><strong>Boş Saatler</strong></div>
+            <div class="card-body" id="slotsContainer">
+                <p class="text-muted mb-0">Tarih seçince boş saatler burada listelenir.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(function () {
+            function loadSlots() {
+                var date = $('#dateInput').val();
+                if (!date) return;
+                loadAvailableSlots($('#serviceId').val(), date, $('#slotsContainer'), function (doctorId, time) {
+                    $('#doctorSelect').val(doctorId);
+                    $('#timeInput').val(time);
+                });
+            }
+            $('#dateInput').on('change', loadSlots);
+            loadSlots();
+        });
+    </script>
+}

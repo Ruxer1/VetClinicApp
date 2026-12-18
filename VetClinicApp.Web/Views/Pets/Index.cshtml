@@ -30,7 +30,11 @@ else
                 <div class="card h-100 shadow-sm">
                     @if (!string.IsNullOrEmpty(pet.PhotoUrl))
                     {
-                        <img src="@pet.PhotoUrl" class="card-img-top" alt="@pet.Name" style="height: 200px; object-fit: cover;" />
+                        <img src="@pet.PhotoUrl" class="card-img-top" alt="@pet.Name" style="height: 160px; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <div class="pet-photo-placeholder">@pet.Name[..1].ToUpper()</div>
                     }
                     <div class="card-body">
                         <h5 class="card-title">@pet.Name</h5>

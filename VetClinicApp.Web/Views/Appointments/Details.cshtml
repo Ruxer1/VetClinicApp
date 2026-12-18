@@ -29,7 +29,7 @@
             <dd class="col-sm-8">@Model.Fee.ToString("N2") ₺</dd>
 
             <dt class="col-sm-4">Durum</dt>
-            <dd class="col-sm-8">@Model.Status</dd>
+            <dd class="col-sm-8"><span class="badge @Model.Status.BadgeClass()">@Model.Status.ToTurkish()</span></dd>
 
             <dt class="col-sm-4">Muayene Notu</dt>
             <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.ExaminationNotes) ? "Henüz girilmedi." : Model.ExaminationNotes)</dd>

@@ -1,0 +1,46 @@
+@model IEnumerable<VetClinicApp.Web.Models.Entities.Clinic>
+@{
+    ViewData["Title"] = "Klinikler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Klinikler</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Klinik</a>
+</div>
+
+@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+
+<table class="table table-bordered align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Klinik Adı</th>
+            <th>Adres / Telefon</th>
+            <th>Çalışma Saatleri</th>
+            <th>Hizmet</th>
+            <th>Hekim</th>
+            <th style="width: 150px;"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td><strong>@c.Name</strong></td>
+                <td>
+                    @c.Address<br />
+                    <small class="text-muted">@(c.PhoneNumber ?? "-")</small>
+                </td>
+                <td>@c.OpeningTime.ToString(@"hh\:mm") - @c.ClosingTime.ToString(@"hh\:mm")</td>
+                <td>@c.Services.Count</td>
+                <td>@c.Doctors.Count</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-controller="Admin" asp-action="Index" class="btn btn-secondary btn-sm">Admin paneline dön</a>

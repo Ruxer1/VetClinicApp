@@ -40,7 +40,7 @@ else
                         </td>
                         <td>@item.Service?.Name</td>
                         <td>@item.Doctor?.FullName</td>
-                        <td>@item.Status</td>
+                        <td><span class="badge @item.Status.BadgeClass()">@item.Status.ToTurkish()</span></td>
                         <td>@(string.IsNullOrWhiteSpace(item.ExaminationNotes) ? "-" : item.ExaminationNotes)</td>
                         <td>
                             @if (item.Status == AppointmentStatus.Pending)

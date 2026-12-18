@@ -158,6 +158,93 @@ public class AppointmentsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    // GET: /Appointments/Edit/5
+    public async Task<IActionResult> Edit(int id)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Pet)
+            .Include(a => a.Service)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (appointment == null)
+            return NotFound();
+
+        if (!IsAdmin && appointment.Pet?.OwnerId != CurrentUserId)
+            return Forbid();
+
+        if (appointment.Status != AppointmentStatus.Pending && appointment.Status != AppointmentStatus.Approved)
+        {
+            TempData["Error"] = "Sadece bekleyen veya onaylanmış randevular düzenlenebilir.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var model = new AppointmentEditViewModel
+        {
+            Id = appointment.Id,
+            ServiceId = appointment.ServiceId,
+            PetName = appointment.Pet?.Name ?? "",
+            ServiceName = appointment.Service?.Name ?? "",
+            DoctorId = appointment.DoctorId,
+            AppointmentDate = appointment.StartDateTime.Date,
+            AppointmentTime = appointment.StartDateTime.TimeOfDay
+        };
+        await PopulateDoctorsAsync(model);
+        return View(model);
+    }
+
+    // POST: /Appointments/Edit/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, AppointmentEditViewModel model)
+    {
+        if (id != model.Id)
+            return BadRequest();
+
+        if (!ModelState.IsValid)
+        {
+            await PopulateDoctorsAsync(model);
+            return View(model);
+        }
+
+        var newStart = model.AppointmentDate.Date.Add(model.AppointmentTime);
+        var result = await _appointmentService.RescheduleAsync(id, model.DoctorId, newStart, CurrentUserId, IsAdmin);
+
+        if (!result.Success)
+        {
+            ModelState.AddModelError(string.Empty, result.Message);
+            await PopulateDoctorsAsync(model);
+            return View(model);
+        }
+
+        TempData["Success"] = result.Message;
+        return RedirectToAction(nameof(Index));
+    }
+
+    // POST: /Appointments/Delete/5  (sadece admin)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = AppRoles.Admin)]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var result = await _appointmentService.DeleteAsync(id, IsAdmin);
+        TempData[result.Success ? "Success" : "Error"] = result.Message;
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task PopulateDoctorsAsync(AppointmentEditViewModel model)
+    {
+        // sadece bu hizmeti verebilen hekimler listelenir
+        model.Doctors = await _context.Doctors
+            .Where(d => d.Services.Any(s => s.Id == model.ServiceId))
+            .OrderBy(d => d.FullName)
+            .Select(d => new SelectListItem
+            {
+                Value = d.Id.ToString(),
+                Text = $"{d.FullName} - {d.Specialty}"
+            })
+            .ToListAsync();
+    }
+
     private async Task PopulateDropdownsAsync(AppointmentCreateViewModel model)
     {
         var petsQuery = _context.Pets.AsQueryable();

@@ -486,3 +486,4 @@ appsettings.Development.json
 *.db
 *.db-shm
 *.db-wal
+VetClinicApp.Web/wwwroot/uploads/

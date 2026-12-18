@@ -2,54 +2,47 @@
     ViewData["Title"] = "Admin Paneli";
 }
 
-<h2>Admin Yönetim Paneli</h2>
+<h2>Admin Paneli</h2>
 <hr />
 
 <div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card text-bg-primary shadow-sm">
-            <div class="card-body">
-                <h6>Veteriner Hekimler</h6>
-                <h3>@ViewBag.DoctorCount</h3>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-box">
+            <div class="text-muted small">Veteriner Hekim</div>
+            <div class="number">@ViewBag.DoctorCount</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-bg-success shadow-sm">
-            <div class="card-body">
-                <h6>Tanımlı Hizmetler</h6>
-                <h3>@ViewBag.ServiceCount</h3>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-box">
+            <div class="text-muted small">Tanımlı Hizmet</div>
+            <div class="number">@ViewBag.ServiceCount</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-bg-info shadow-sm">
-            <div class="card-body">
-                <h6>Kayıtlı Evcil Hayvan</h6>
-                <h3>@ViewBag.PetCount</h3>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-box">
+            <div class="text-muted small">Evcil Hayvan</div>
+            <div class="number">@ViewBag.PetCount</div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-bg-warning shadow-sm">
-            <div class="card-body">
-                <h6>Onay Bekleyen Randevu</h6>
-                <h3>@ViewBag.PendingAppointmentCount</h3>
-            </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-box">
+            <div class="text-muted small">Onay Bekleyen Randevu</div>
+            <div class="number">@ViewBag.PendingAppointmentCount</div>
         </div>
     </div>
 </div>
 
-<div class="d-flex flex-wrap gap-2">
-    <a asp-controller="Services" asp-action="Index" class="btn btn-outline-primary">Hizmet Yönetimi (CRUD)</a>
-    <a asp-controller="Doctors" asp-action="Index" class="btn btn-outline-primary">Veteriner Hekim & Müsaitlik Yönetimi</a>
-    <a asp-controller="VetPanel" asp-action="Index" class="btn btn-outline-success">Randevu Onay & Muayene Notları</a>
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a asp-controller="Clinics" asp-action="Index" class="btn btn-outline-primary">Klinik Yönetimi</a>
+    <a asp-controller="Services" asp-action="Index" class="btn btn-outline-primary">Hizmet Yönetimi</a>
+    <a asp-controller="Doctors" asp-action="Index" class="btn btn-outline-primary">Hekim &amp; Müsaitlik Yönetimi</a>
+    <a asp-controller="VetPanel" asp-action="Index" class="btn btn-outline-success">Randevu Onay &amp; Muayene Notları</a>
     <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-secondary">Tüm Evcil Hayvanlar</a>
 </div>
 
-<div class="card mt-4 shadow-sm">
-    <div class="card-header bg-light d-flex justify-content-between align-items-center">
-        <strong>Hizmet Türüne Göre Randevu & Ciro Raporu (REST API)</strong>
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <strong>Hizmet Türüne Göre Randevu ve Ciro Raporu</strong>
         <button type="button" class="btn btn-sm btn-outline-primary" id="refreshReportBtn">Yenile</button>
     </div>
     <div class="card-body" id="revenueReportContainer">
@@ -59,57 +52,47 @@
 
 @section Scripts {
     <script>
-        async function loadRevenueReport() {
-            const container = document.getElementById('revenueReportContainer');
-            container.innerHTML = '<p class="text-muted mb-0">Yükleniyor...</p>';
+        function loadRevenueReport() {
+            var $container = $('#revenueReportContainer');
+            $container.html('<p class="text-muted mb-0">Yükleniyor...</p>');
 
-            try {
-                const res = await fetch('/api/reports/appointments-revenue');
-                if (!res.ok) {
-                    container.innerHTML = '<div class="alert alert-danger mb-0">Rapor alınamadı.</div>';
-                    return;
-                }
+            $.getJSON('/api/reports/appointments-revenue')
+                .done(function (data) {
+                    if (data.length === 0) {
+                        $container.html('<div class="alert alert-info mb-0">Onaylanmış veya tamamlanmış randevu bulunmuyor.</div>');
+                        return;
+                    }
 
-                const data = await res.json();
-                if (data.length === 0) {
-                    container.innerHTML = '<div class="alert alert-info mb-0">Onaylanmış veya tamamlanmış randevu bulunmuyor.</div>';
-                    return;
-                }
+                    var rows = '';
+                    var grandTotal = 0;
+                    var totalCount = 0;
 
-                let rows = '';
-                let grandTotal = 0;
-                data.forEach(item => {
-                    grandTotal += item.totalRevenue;
-                    rows += `<tr>
-                        <td>${item.serviceName}</td>
-                        <td>${item.appointmentCount}</td>
-                        <td>${item.totalRevenue.toFixed(2)} ₺</td>
-                    </tr>`;
+                    $.each(data, function (i, item) {
+                        grandTotal += item.totalRevenue;
+                        totalCount += item.appointmentCount;
+                        rows += '<tr>' +
+                            '<td>' + item.serviceName + '</td>' +
+                            '<td>' + item.appointmentCount + '</td>' +
+                            '<td>' + item.totalRevenue.toFixed(2) + ' ₺</td>' +
+                            '</tr>';
+                    });
+
+                    $container.html(
+                        '<table class="table table-bordered mb-0">' +
+                        '<thead class="table-light"><tr><th>Hizmet</th><th>Randevu Sayısı</th><th>Toplam Ciro</th></tr></thead>' +
+                        '<tbody>' + rows + '</tbody>' +
+                        '<tfoot><tr class="table-light fw-bold"><td>Genel Toplam</td><td>' + totalCount + '</td><td>' + grandTotal.toFixed(2) + ' ₺</td></tr></tfoot>' +
+                        '</table>'
+                    );
+                })
+                .fail(function () {
+                    $container.html('<div class="alert alert-danger mb-0">Rapor alınamadı.</div>');
                 });
-
-                container.innerHTML = `
-                    <table class="table table-bordered table-striped mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Hizmet</th>
-                                <th>Randevu Sayısı</th>
-                                <th>Toplam Ciro</th>
-                            </tr>
-                        </thead>
-                        <tbody>${rows}</tbody>
-                        <tfoot>
-                            <tr class="table-secondary fw-bold">
-                                <td colspan="2">Genel Toplam</td>
-                                <td>${grandTotal.toFixed(2)} ₺</td>
-                            </tr>
-                        </tfoot>
-                    </table>`;
-            } catch {
-                container.innerHTML = '<div class="alert alert-danger mb-0">Bağlantı hatası oluştu.</div>';
-            }
         }
 
-        document.getElementById('refreshReportBtn')?.addEventListener('click', loadRevenueReport);
-        loadRevenueReport();
+        $(function () {
+            $('#refreshReportBtn').on('click', loadRevenueReport);
+            loadRevenueReport();
+        });
     </script>
 }

@@ -1,0 +1,73 @@
+@{
+    ViewData["Title"] = "MCP Bağlantı Bilgisi";
+}
+
+<h2>MCP (Model Context Protocol) Bağlantı Bilgisi</h2>
+<p class="text-muted">
+    Bu bilgilerle Claude Desktop, VS Code veya MCP Inspector üzerinden uygulamaya bağlanıp araçları test edebilirsiniz.
+    Token yalnızca sizin hesabınıza aittir ve 7 gün geçerlidir.
+</p>
+<hr />
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">MCP Sunucu Adresi (Streamable HTTP)</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="mcpUrl" value="@ViewBag.McpUrl" readonly />
+                        <button type="button" class="btn btn-outline-secondary" onclick="copyText('mcpUrl', this)">Kopyala</button>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Authorization Header</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="authHeader" value="@ViewBag.AuthHeader" readonly />
+                        <button type="button" class="btn btn-outline-secondary" onclick="copyText('authHeader', this)">Kopyala</button>
+                    </div>
+                    <div class="form-text">MCP Inspector'da Authentication &rarr; Header Name: <code>Authorization</code>, Value olarak bunu yapıştırın.</div>
+                </div>
+
+                <div>
+                    <label class="form-label fw-semibold">Sadece Token</label>
+                    <pre class="code-box mb-0" id="rawToken">@ViewBag.Token</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header"><strong>Sunulan MCP Araçları</strong></div>
+            <div class="card-body small">
+                <p class="mb-2">
+                    <code>uygun_saatler(hizmetId, tarih)</code><br />
+                    Seçilen hizmet ve gün için boş hekim ve saatleri döner.
+                </p>
+                <p class="mb-2">
+                    <code>asi_takvimi(hayvanAdi)</code><br />
+                    Hesabınızdaki evcil hayvanın geçmiş ve yaklaşan aşılarını döner.
+                </p>
+                <p class="mb-0">
+                    <code>randevu_olustur(hayvanId, hekimId, hizmetId, tarihSaat)</code><br />
+                    Bekliyor durumunda yeni randevu oluşturur; çakışma varsa sebebini döner.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyText(inputId, btn) {
+            var el = document.getElementById(inputId);
+            navigator.clipboard.writeText(el.value).then(function () {
+                var old = btn.innerText;
+                btn.innerText = 'Kopyalandı';
+                setTimeout(function () { btn.innerText = old; }, 1500);
+            });
+        }
+    </script>
+}

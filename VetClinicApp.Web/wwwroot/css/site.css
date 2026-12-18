@@ -1,31 +1,124 @@
 html {
   font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
   position: relative;
   min-height: 100%;
 }
 
+@media (min-width: 768px) {
+  html {
+    font-size: 15px;
+  }
+}
+
 body {
-  margin-bottom: 60px;
+  margin-bottom: 70px;
+  background-color: #f6f7f9;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* üst menü rengi */
+.navbar-vet {
+  background-color: #2e6b5e;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.navbar-vet .nav-link {
+  color: rgba(255, 255, 255, .85);
+}
+
+.navbar-vet .nav-link:hover {
+  color: #fff;
+}
+
+.btn-primary {
+  background-color: #2e6b5e;
+  border-color: #2e6b5e;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #245549;
+  border-color: #245549;
+}
+
+.btn-outline-primary {
+  color: #2e6b5e;
+  border-color: #2e6b5e;
+}
+
+.btn-outline-primary:hover {
+  background-color: #2e6b5e;
+  border-color: #2e6b5e;
+}
+
+a {
+  color: #2e6b5e;
+}
+
+.card {
+  border-color: #e3e6ea;
+}
+
+.table {
+  background-color: #fff;
+}
+
+h2 {
+  font-size: 1.6rem;
+}
+
+/* ana sayfa üst kısım */
+.home-header {
+  background-color: #fff;
+  border: 1px solid #e3e6ea;
+  border-radius: .5rem;
+  padding: 2rem;
+}
+
+.stat-box {
+  background: #fff;
+  border: 1px solid #e3e6ea;
+  border-left: 4px solid #2e6b5e;
+  border-radius: .375rem;
+  padding: 1rem;
+}
+
+.stat-box .number {
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.pet-photo-placeholder {
+  height: 160px;
+  background-color: #e9ecef;
+  color: #6c757d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  font-weight: 600;
+}
+
+.slot-btn.active {
+  color: #fff;
+}
+
+pre.code-box {
+  background: #f1f3f5;
+  border: 1px solid #dee2e6;
+  border-radius: .375rem;
+  padding: .75rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: .85rem;
+}
+
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  line-height: 55px;
+  background-color: #fff;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.2rem rgba(46, 107, 94, .25);
 }

@@ -1,68 +1,248 @@
-\# VetClinicApp - Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+# VetClinicApp - Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
+**Öğrenci No:** B241210013  
+**Ad Soyad:** Ömer Faruk Kaymas  
+**Ders Grubu:** 1. Öğretim B Grubu  
+**GitHub:** https://github.com/Ruxer1/VetClinicApp
 
+---
 
-\- \*\*Öğrenci Numarası:\*\* B241210013
+## Proje Hakkında
 
-\- \*\*Adı Soyadı:\*\* Ömer Faruk Kaymas
+Bu proje Web Programlama dersi için ASP.NET Core MVC (.NET 10) kullanarak geliştirdiğim bir veteriner kliniği randevu ve hasta takip uygulamasıdır.
 
-\- \*\*Ders Grubu:\*\* 1. Öğretim B Grubu
+Sistemde 3 farklı kullanıcı rolü bulunuyor:
 
-\- \*\*GitHub Bağlantısı:\*\* https://github.com/Ruxer1/VetClinicApp
+- **Üye (Hayvan Sahibi):** Kayıt olup giriş yapabilir, birden fazla evcil hayvan ekleyebilir, hayvanlarının aşı kayıtlarını tutabilir ve boş saatlere göre randevu alabilir. Bekleyen veya onaylı randevularını düzenleyebilir ya da iptal edebilir.
+- **Veteriner:** Kendisine gelen randevuları görür, onaylayabilir veya reddedebilir. Onaylanan randevu bittiğinde muayene notu girerek randevuyu tamamlar.
+- **Admin:** Klinikleri, verilen hizmetleri (süre ve ücret), veteriner hekimleri ve hekimlerin çalışma saatlerini yönetir. Admin panelinde REST API üzerinden çekilen hizmet bazlı randevu sayısı ve ciro tablosu yer alır.
 
+Randevu çakışma kontrolü, boş saat hesaplama ve aşı takvimi gibi işlemler `AppointmentService` ve `PetService` sınıflarında toplandı. MVC sayfaları, REST API ve MCP araçları aynı servisleri kullanıyor. Ayrıca bir üye adres çubuğundan başka bir hayvanın ya da randevunun id'sini yazarsa sahiplik kontrolüne takılıyor ve erişemiyor.
 
+### Kullanılan Teknolojiler
 
-\---
+- ASP.NET Core MVC (.NET 10 LTS), C#
+- Entity Framework Core (Code First, Migration), SQLite, LINQ
+- ASP.NET Core Identity
+- ModelContextProtocol.AspNetCore
+- Bootstrap 5, HTML, CSS, JavaScript, jQuery
 
+---
 
+## Kurulum ve Çalıştırma
 
-\## 1. Proje Tanıtımı
+Projeyi çalıştırmak için bilgisayarda .NET 10 SDK kurulu olması gerekiyor.
 
-\*\*VetClinicApp\*\*, ASP.NET Core MVC (.NET 10 LTS) kullanılarak geliştirilen bir Veteriner Kliniği Randevu ve Hasta Takip Sistemidir. Uygulama; veteriner kliniklerinin sunduğu hizmetleri, veteriner hekimlerin uzmanlık alanlarını ve müsaitlik saatlerini, evcil hayvanların muayene ve aşı geçmişini ve hayvan sahiplerinin randevularını yönetir.
+```bash
+git clone https://github.com/Ruxer1/VetClinicApp.git
+cd VetClinicApp/VetClinicApp.Web
+dotnet ef database update
+dotnet run
+```
 
+İlk açılışta `DbSeeder` çalışıp rolleri, örnek kliniği, 5 hizmeti, 2 hekimi ve test verilerini veritabanına ekliyor.
 
+### Test Hesapları
 
-Sistem, web arayüzüne ek olarak:
+| Rol | E-posta | Şifre |
+| --- | --- | --- |
+| Admin | `b241210013@sakarya.edu.tr` | `sau` |
+| Veteriner | `vet@sakarya.edu.tr` | `sau` |
+| Veteriner | `vet2@sakarya.edu.tr` | `sau` |
+| Üye | `uye@sakarya.edu.tr` | `sau` |
 
-\- LINQ sorguları ile filtreleme yapan ve DTO döndüren bir \*\*REST API\*\*,
+Demo üye hesabında örnek olarak **Pamuk** ve **Karabaş** adında iki evcil hayvan, aşı kayıtları ve birkaç randevu hazır geliyor.
 
-\- Yapay zekâ asistanlarının uygulama verilerine güvenli şekilde erişip işlem yapabilmesi için \*\*Model Context Protocol (MCP)\*\* sunucusu içerir.
+---
 
+## Veritabanı Modeli (ER Diyagramı)
 
+Veritabanı Entity Framework Core Code First yaklaşımıyla oluşturuldu. `ApplicationUser` sınıfı `IdentityUser`'dan türetildi ve `FullName` alanı eklendi. Kliniklerin birden fazla hizmeti ve hekimi olabiliyor, hekimlerle hizmetler arasında çoka-çok ilişki var. Her hekimin gün bazlı müsaitlik saatleri `DoctorAvailability` tablosunda tutuluyor. Randevu oluşturulurken o anki hizmet süresi ve ücreti `Appointment` tablosuna kopyalanıyor, böylece hizmet ücreti sonradan değişirse eski randevular etkilenmiyor.
 
-\## 2. Kullanılan Teknolojiler
+```mermaid
+erDiagram
+    ApplicationUser {
+        string Id PK
+        string FullName
+        string Email
+        string UserName
+    }
 
-\- \*\*Backend:\*\* ASP.NET Core MVC (.NET 10 LTS), C#
+    Clinic {
+        int Id PK
+        string Name
+        string Address
+        string PhoneNumber
+        timespan OpeningTime
+        timespan ClosingTime
+    }
 
-\- \*\*Veritabanı \& ORM:\*\* Entity Framework Core (Code First, Migrations), LINQ
+    Service {
+        int Id PK
+        string Name
+        string Description
+        int DurationMinutes
+        decimal Price
+        int ClinicId FK
+    }
 
-\- \*\*Yetkilendirme:\*\* ASP.NET Core Identity (Admin, Veteriner, Üye rolleri)
+    Doctor {
+        int Id PK
+        string FullName
+        string Specialty
+        string Bio
+        int ClinicId FK
+        string UserId FK
+    }
 
-\- \*\*Yapay Zekâ Entegrasyonu:\*\* ModelContextProtocol.AspNetCore (MCP C# SDK)
+    DoctorAvailability {
+        int Id PK
+        int DoctorId FK
+        int DayOfWeek
+        timespan StartTime
+        timespan EndTime
+    }
 
-\- \*\*Frontend:\*\* Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
+    Pet {
+        int Id PK
+        string Name
+        string Species
+        string Breed
+        datetime BirthDate
+        double WeightKg
+        string PhotoUrl
+        string OwnerId FK
+    }
 
+    Vaccination {
+        int Id PK
+        string VaccineName
+        datetime DateAdministered
+        datetime NextDueDate
+        string Notes
+        int PetId FK
+    }
 
+    Appointment {
+        int Id PK
+        int PetId FK
+        int DoctorId FK
+        int ServiceId FK
+        datetime StartDateTime
+        datetime EndDateTime
+        int DurationMinutes
+        decimal Fee
+        int Status
+        string ExaminationNotes
+        datetime CreatedAt
+    }
 
-\## 3. Veritabanı Modeli (ER Diyagramı)
+    Clinic ||--o{ Service : "hizmetleri"
+    Clinic ||--o{ Doctor : "hekimleri"
+    Doctor }o--o{ Service : "verdigi hizmetler"
+    Doctor ||--o{ DoctorAvailability : "musaitlik saatleri"
+    ApplicationUser ||--o{ Doctor : "hesap"
+    ApplicationUser ||--o{ Pet : "sahibi"
+    Pet ||--o{ Vaccination : "asilari"
+    Pet ||--o{ Appointment : "randevulari"
+    Doctor ||--o{ Appointment : "randevulari"
+    Service ||--o{ Appointment : "hizmeti"
+```
 
-\*(Geliştirme sürecinde eklenecektir.)\*
+---
 
+## REST API Uçları
 
+API tarafında doğrudan entity yerine DTO sınıfları döndürülüyor ve duruma göre 200, 201, 400, 401, 403, 404 kodları kullanılıyor.
 
-\## 4. REST API Uçları ve Örnek İstek/Cevap
+| Metot | Adres | Yetki | Ne Yapar |
+| --- | --- | --- | --- |
+| GET | `/api/doctors` | Açık | Hekimleri listeler (`?specialty=` ve `?serviceId=` ile filtrelenebilir) |
+| GET | `/api/doctors/{id}` | Açık | Seçilen hekimin bilgilerini getirir |
+| GET | `/api/doctors/available?serviceId=1&date=2026-12-21` | Açık | Belirtilen tarih ve hizmet için boş hekim ve saatleri döner |
+| GET | `/api/pets/{id}/vaccinations` | Giriş gerekli | Evcil hayvanın geçmiş ve yaklaşan aşılarını getirir |
+| GET | `/api/appointments/{id}` | Giriş gerekli | Randevu detayını döner |
+| POST | `/api/appointments` | Giriş gerekli | Yeni randevu oluşturur (çakışma kontrolü ile) |
+| GET | `/api/reports/appointments-revenue` | Admin | Hizmet türüne göre randevu sayısı ve toplam ciroyu döner |
+| GET | `/api/mcp/token` | Giriş gerekli | MCP sunucusu için 7 günlük Bearer token üretir |
 
-\*(API geliştirildikten sonra eklenecektir.)\*
+### Örnek İstek ve Cevap
 
+Admin panelindeki ciro raporu tablosu `/api/reports/appointments-revenue` ucundan veri çekiyor.
 
+**İstek:**
+```http
+GET /api/reports/appointments-revenue HTTP/1.1
+Host: localhost:5000
+```
 
-\## 5. MCP Sunucusu ve Araçları
+**Cevap (200 OK):**
+```json
+[
+  {
+    "serviceId": 3,
+    "serviceName": "Diş Temizliği",
+    "appointmentCount": 1,
+    "totalRevenue": 1200.00
+  },
+  {
+    "serviceId": 1,
+    "serviceName": "Genel Muayene",
+    "appointmentCount": 1,
+    "totalRevenue": 600.00
+  },
+  {
+    "serviceId": 2,
+    "serviceName": "Karma Aşı",
+    "appointmentCount": 1,
+    "totalRevenue": 450.00
+  }
+]
+```
 
-\*(MCP sunucusu entegre edildikten ve MCP Inspector ile test edildikten sonra ekran görüntüleriyle eklenecektir.)\*
+---
 
+## MCP Sunucusu ve Araçları
 
+Uygulamada `ModelContextProtocol.AspNetCore` paketi ile `/mcp` adresinde çalışan bir MCP sunucusu bulunuyor. `/mcp` ucu herkese açık değil; `McpTokenAuthHandler` ile `Authorization: Bearer <token>` başlığı kontrol ediliyor. Kullanıcı giriş yaptıktan sonra menüdeki **MCP Bağlantı Bilgisi** sayfasından (veya `/api/mcp/token` ucundan) kendi token'ını alabiliyor. Araçlar sadece o token'ın ait olduğu kullanıcının verilerine erişiyor.
 
-\## 6. Ekran Görüntüleri
+Tanımlı 3 araç:
 
-\*(Arayüz geliştirildikten sonra eklenecektir.)\*
+- `uygun_saatler(hizmetId, tarih)` : Verilen hizmet ve tarih (`yyyy-MM-dd`) için boş olan hekim ve saatleri listeler.
+- `asi_takvimi(hayvanAdi)` : Kullanıcının belirttiği isimdeki hayvanın geçmiş ve yaklaşan aşılarını döner.
+- `randevu_olustur(hayvanId, hekimId, hizmetId, tarihSaat)` : Veritabanına `Bekliyor` durumunda yeni randevu kaydeder. Çakışma, mesai dışı saat veya yetkisiz hayvan gibi bir sorun varsa nedenini mesaj olarak döner.
 
+### MCP Inspector ile Test
+
+1. Projeyi `dotnet run` ile çalıştırıp `uye@sakarya.edu.tr` hesabıyla giriş yaptım.
+2. Sağ üst menüden **MCP Bağlantı Bilgisi** sayfasına girip `/mcp` adresini ve `Bearer ...` token bilgisini kopyaladım.
+3. Terminalde `npx @modelcontextprotocol/inspector` komutuyla Inspector'ı açtım.
+4. Transport Type olarak `Streamable HTTP` seçip URL ve `Authorization` header'ını girdikten sonra araçları test ettim.
+
+**`uygun_saatler` çıktısı:**
+
+![uygun_saatler](docs/images/mcp-uygun-saatler.png)
+
+**`asi_takvimi` çıktısı:**
+
+![asi_takvimi](docs/images/mcp-asi-takvimi.png)
+
+**`randevu_olustur` çıktısı:**
+
+![randevu_olustur](docs/images/mcp-randevu-olustur.png)
+
+---
+
+## Ekran Görüntüleri
+
+### Evcil Hayvan Detayı ve Aşı Takvimi
+![Evcil Hayvan Detayı](docs/images/pets-detail.png)
+
+### Randevu Oluşturma (Boş Saat Seçimi)
+![Randevu Oluşturma](docs/images/appointment-create.png)
+
+### Veteriner Paneli (Randevu Onay ve Muayene Notu)
+![Veteriner Paneli](docs/images/vet-panel.png)
+
+### Admin Paneli ve Ciro Raporu
+![Admin Paneli](docs/images/admin-dashboard.png)
